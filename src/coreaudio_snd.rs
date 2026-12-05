@@ -18,7 +18,11 @@ mod consts {
     pub const DEVICE: &'static str = "default\0";
     pub const RATE: u32 = 44100;
     pub const CHANNELS: u32 = 2;
-    pub const BUFFER_FRAMES: u32 = 4096;
+    // Small buffers, a few of them: a sound starts at most
+    // BUFFER_FRAMES * NUM_BUFFERS frames (about 70 ms) after it is played.
+    // 2 x 4096 delayed every sound by 0.1-0.2 s.
+    pub const BUFFER_FRAMES: u32 = 1024;
+    pub const NUM_BUFFERS: u32 = 3;
 }
 
 pub struct AudioContext {
@@ -74,8 +78,8 @@ impl AudioContext {
             assert!(res == 0);
             assert!(ca_audio_queue.is_null() == false);
 
-            // create 2 audio buffers
-            for _ in 0..2 {
+            // create the audio buffers
+            for _ in 0..consts::NUM_BUFFERS {
                 let mut buf: _saudio_AudioQueueBufferRef = std::ptr::null_mut();
                 let buf_byte_size = consts::BUFFER_FRAMES * fmt.mBytesPerFrame;
                 let res = AudioQueueAllocateBuffer(ca_audio_queue, buf_byte_size, &mut buf);
