@@ -218,7 +218,10 @@ impl Mixer {
             loop {
                 let samples = sound.get_samples(remainder);
 
-                for (b, s) in buffer.iter_mut().zip(samples) {
+                // Continue where the previous pass stopped: after a rewind,
+                // the start of the sound goes after the end, not over it.
+                let at = buffer.len() - remainder;
+                for (b, s) in buffer[at..].iter_mut().zip(samples) {
                     *b += s * volume;
                 }
 
